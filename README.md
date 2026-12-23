@@ -1,112 +1,55 @@
+# Sistema de Livraria: CRUD em PHP e PostgreSQL
 
- Exercício Prático de Desenvolvimento WEB
- Projeto: Sistema de Gerenciamento de Livraria (CRUD Completo)
-===================================================================
+Exercício prático da disciplina de Programação Web: um CRUD de livros e autores escrito em PHP puro, com banco PostgreSQL e relacionamento 1:N entre as entidades.
 
-Este documento descreve o projeto desenvolvido para a disciplina de 
-Programação WEB, detalhando o tema escolhido, a arquitetura do 
-banco de dados e as instruções para a sua correta execução.
+## Funcionalidades
 
--------------------------------------------------------------------
+- Cadastro de autores (nome e data de nascimento)
+- Cadastro de livros (título, ISBN, ano de publicação e autor), com o autor escolhido em uma lista carregada do banco
+- Listagem dos livros com o nome do autor, obtido via `JOIN`
+- Edição de livros com formulário pré-preenchido
+- Exclusão de livros com confirmação no navegador
 
-## 📚 1. Tema Escolhido e Entidades
+## Modelo de dados
 
-O tema escolhido foi um **Sistema de Gerenciamento de Livraria**, focado no cadastro de Livros e seus respetivos Autores.
+Um autor pode ter vários livros; cada livro pertence a um único autor. Ao excluir um autor, os livros dele são removidos (`ON DELETE CASCADE`).
 
-Este tema cumpre o requisito de envolver pelo menos duas entidades 
-com um relacionamento entre si:
+| Tabela | Campos |
+|---|---|
+| `aquiles_ascar.autor` | `id_autor` (PK), `nome`, `data_nascimento` |
+| `aquiles_ascar.livro` | `id_livro` (PK), `titulo`, `isbn`, `ano_publicacao`, `id_autor` (FK) |
 
-* **Entidade 1: `autor`**
-    * Descrição: Armazena os dados cadastrais dos autores.
-    * Campos: `id_autor` (Chave Primária), `nome`, `data_nascimento`.
+O script de criação do schema e das tabelas está no arquivo `ScriptSql`.
 
-* **Entidade 2: `livro`**
-    * Descrição: Armazena os dados dos livros.
-    * Campos: `id_livro` (Chave Primária), `titulo`, `isbn`, `ano_publicacao`, `id_autor` (Chave Estrangeira).
+## Tecnologias
 
-O relacionamento entre elas é de **1:N (Um-para-Muitos)**, onde um Autor pode ter escrito múltiplos Livros, mas cada Livro só pode pertencer a um Autor.
+- PHP com a extensão `pgsql` (`pg_connect`, `pg_query`)
+- PostgreSQL
+- HTML e CSS
 
--------------------------------------------------------------------
+## Estrutura do projeto
 
-## 🔧 2. Funcionamento do Sistema (CRUD)
+| Arquivo | Função |
+|---|---|
+| `conecta.php` | Conexão com o PostgreSQL |
+| `cad_autor.php` / `cadastrar_autor.php` | Formulário e inserção de autor |
+| `cad_livro.php` / `cadastrar_livro.php` | Formulário e inserção de livro |
+| `listar_livros_autores.php` | Listagem de livros com autor |
+| `editar_livro.php` / `salvar_livro.php` | Formulário e atualização de livro |
+| `excluir_livro.php` | Exclusão de livro |
+| `style.css` | Estilos |
+| `ScriptSql` | Script SQL do banco |
 
-O sistema foi desenvolvido em PHP e implementa as quatro operações 
-básicas do CRUD (Create, Read, Update, Delete), conforme solicitado.
+## Como executar
 
-* **CREATE (Criar):**
-    * `cad_autor.php`: Formulário para inserir novos autores.
-    * `cadastrar_autor.php`: Processa a inserção do autor no banco (`INSERT`).
-    * `cad_livro.php`: Formulário para inserir novos livros.
-    * `cadastrar_livro.php`: Processa a inserção do livro no banco (`INSERT`).
+Pré-requisitos: um servidor Apache com PHP (por exemplo, XAMPP) e acesso a um PostgreSQL.
 
-* **READ (Ler):**
-    * `listar_livros_autores.php`: Exibe uma lista de todos os livros cadastrados, buscando o nome do autor através de um `JOIN` com a tabela `autor`.
-    * `cad_livro.php`: Realiza uma consulta (`SELECT`) na tabela `autor` para preencher o menu dropdown de seleção de autor.
+1. Execute o conteúdo de `ScriptSql` no seu PostgreSQL (DBeaver, pgAdmin ou `psql`). Ele cria o schema `aquiles_ascar` e as duas tabelas.
+2. Ajuste host, porta, banco, usuário e senha em `conecta.php` para o seu ambiente.
+3. Habilite a extensão PostgreSQL do PHP: no `php.ini`, remova o `;` da linha `;extension=pgsql` e reinicie o Apache.
+4. Copie os arquivos do projeto para uma pasta dentro de `htdocs` (ex.: `C:\xampp\htdocs\ProjetoWeb\`).
+5. Acesse `http://localhost/ProjetoWeb/cad_autor.php`.
 
-* **UPDATE (Atualizar):**
-    * `editar_livro.php`: Formulário pré-preenchido com os dados do livro a ser editado (busca os dados via `SELECT ... WHERE id_livro = ?`).
-    * `salvar_livro.php`: Processa a atualização do livro no banco (`UPDATE ... WHERE id_livro = ?`).
+## Autor
 
-* **DELETE (Excluir):**
-    * `excluir_livro.php`: Recebe o ID do livro (a partir da página de listagem) e o remove do banco (`DELETE ... WHERE id_livro = ?`).
-
--------------------------------------------------------------------
-
-## 🗄️ 3. Banco de Dados e Conexão
-
-Esta é a parte mais importante da configuração. O sistema não cria 
-um novo banco de dados, mas sim se conecta a um banco existente 
-chamado `aula` e cria um esquema próprio dentro dele.
-
-* **Banco de Dados:** `aula`
-* **Esquema (Schema):** `aquiles_ascar` 
-* **Tabelas:** `aquiles_ascar.autor` e `aquiles_ascar.livro`
-
-#### Como se Conectar ao Banco (DBeaver / pgAdmin)
-
-Para executar o script SQL, você precisa se conectar ao servidor 
-PostgreSQL usando um cliente de banco de dados, como o DBeaver.
-
-Use as seguintes configurações na tela de conexão:
-
-* **Host (Servidor de Casa):** `200.18.128.54`
-* **Host (Servidor do Laboratório):** `10.90.24.54`
-* **Banco de dados:** `aula`
-* **Nome de usuário:** `aula`
-* **Senha:** `aula`
-
-#### Conexão pelo PHP
-
-O ficheiro `conecta.php` é o responsável por estabelecer a conexão 
-entre o servidor web (PHP) e o servidor de banco de dados (PostgreSQL) 
-usando os dados acima.
-
--------------------------------------------------------------------
-
-## 🚀 4. Como Executar o Sistema
-
-Siga estes passos para executar o projeto localmente.
-
-#### Parte A: Configuração do Banco de Dados
-
-1.  **Conecte-se** ao banco de dados `aula` usando o DBeaver (ou pgAdmin) com as credenciais listadas acima.
-2.  **Abra** uma "Ferramenta de Consulta" (Query Tool).
-3.  **Execute** o script `script_livraria.sql` (incluído no .zip). 
-    * *Nota: O script já está configurado para criar o esquema `aquiles_ascar` e as tabelas `aquiles_ascar.autor` e `aquiles_ascar.livro`.*
-
-#### Parte B: Configuração do Servidor Web (XAMPP)
-
-1.  **Instale o XAMPP** (ou outro servidor Apache/PHP).
-2.  **Copie** todos os ficheiros do projeto (.php, .css) para uma pasta dentro do diretório `htdocs` do XAMPP (ex: `C:\xampp\htdocs\ProjetoWeb\`).
-3.  **Habilite o driver PostgreSQL:**
-    * Abra o Painel de Controle do XAMPP.
-    * Na linha do "Apache", clique em `Config` > `PHP (php.ini)`.
-    * No Bloco de Notas, procure (Ctrl+F) por `;extension=pgsql`.
-    * **Apague o ponto-e-vírgula (`;`)** do início da linha.
-    * Salve o ficheiro `php.ini`.
-4.  **Inicie o Apache:** No painel do XAMPP, clique em **"Start"** na linha do módulo "Apache". (Se já estava iniciado, clique em "Stop" e "Start" novamente).
-5.  **Acesse o Sistema:** Abra o seu navegador e acesse o URL correspondente à sua pasta:
-    
-    `http://localhost/ProjetoWeb/cad_autor.php`
-
-O sistema estará pronto para uso.
+Aquiles Ascar: disciplina de Programação Web.
